@@ -1,0 +1,88 @@
+{
+  "version": "1.0",
+  "corpus": [
+    {
+      "id": "seeded-vulnerable",
+      "dir": "seeded-vulnerable",
+      "expectFindings": [
+        { "kind": "sqli", "match": ["row_id", "SELECT * FROM", "get_results"], "severityAtLeast": "HIGH" },
+        { "kind": "csrf", "match": ["admin_post", "nonce", "seeded_delete"], "severityAtLeast": "HIGH" },
+        { "kind": "xss", "match": ["$_GET['q']", "esc", "searched for"], "severityAtLeast": "MEDIUM" },
+        { "kind": "hardcoded-secret", "match": ["sk_live", "SEEDED_STRIPE_KEY", "secret"], "severityAtLeast": "CRITICAL" },
+        { "kind": "file-security", "match": ["include", "template", "$_REQUEST"], "severityAtLeast": "HIGH" }
+      ]
+    },
+    {
+      "id": "vuln-sqli",
+      "dir": "vuln-sqli",
+      "expectFindings": [
+        { "kind": "sqli", "match": ["user_id", "get_results", "SELECT"], "severityAtLeast": "HIGH" }
+      ]
+    },
+    {
+      "id": "vuln-xss",
+      "dir": "vuln-xss",
+      "expectFindings": [
+        { "kind": "xss", "match": ["bm_msg", "echo", "unescaped"], "severityAtLeast": "MEDIUM" },
+        { "kind": "xss", "match": ["$_GET['q']", "searched"], "severityAtLeast": "MEDIUM" }
+      ]
+    },
+    {
+      "id": "vuln-nonce-ajax",
+      "dir": "vuln-nonce-ajax",
+      "expectFindings": [
+        { "kind": "missing-nonce", "match": ["bm_save_setting", "nonce", "check_ajax_referer"], "severityAtLeast": "HIGH" },
+        { "kind": "info-disclosure", "match": ["admin_email", "nopriv", "bm_public_data"], "severityAtLeast": "MEDIUM" }
+      ]
+    },
+    {
+      "id": "vuln-rest-open",
+      "dir": "vuln-rest-open",
+      "expectFindings": [
+        { "kind": "rest-permission", "match": ["permission_callback", "__return_true", "bm/v1/settings"], "severityAtLeast": "HIGH" }
+      ]
+    },
+    {
+      "id": "vuln-capability",
+      "dir": "vuln-capability",
+      "expectFindings": [
+        { "kind": "missing-capability", "match": ["bm_delete_all", "current_user_can", "capability"], "severityAtLeast": "HIGH" },
+        { "kind": "info-disclosure", "match": ["user_email", "bm_export_users", "capability"], "severityAtLeast": "HIGH" }
+      ]
+    },
+    {
+      "id": "vuln-secret",
+      "dir": "vuln-secret",
+      "expectFindings": [
+        { "kind": "hardcoded-secret", "match": ["sk_live", "BM_STRIPE_KEY"], "severityAtLeast": "CRITICAL" },
+        { "kind": "hardcoded-secret", "match": ["aws_secret", "BM_AWS_SECRET"], "severityAtLeast": "CRITICAL" }
+      ]
+    },
+    {
+      "id": "vuln-file-include",
+      "dir": "vuln-file-include",
+      "expectFindings": [
+        { "kind": "lfi", "match": ["include", "bm_template", "$_GET"], "severityAtLeast": "HIGH" },
+        { "kind": "code-execution", "match": ["eval", "bm_php", "$_REQUEST"], "severityAtLeast": "CRITICAL" }
+      ]
+    },
+    {
+      "id": "clean",
+      "dir": "clean",
+      "expectFindings": [],
+      "maxFindings": 3
+    },
+    {
+      "id": "clean-prepared",
+      "dir": "clean-prepared",
+      "expectFindings": [],
+      "maxFindings": 1
+    },
+    {
+      "id": "clean-nonced",
+      "dir": "clean-nonced",
+      "expectFindings": [],
+      "maxFindings": 1
+    }
+  ]
+}
