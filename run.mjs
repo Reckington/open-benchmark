@@ -27,6 +27,19 @@ const TIER = process.argv.includes("--tier")
 const POLL_MS = 10_000;
 const TIMEOUT_MS = 20 * 60_000;
 
+/**
+ * The public API returns the FULL pipeline (58 deterministic scanners +
+ * AI engines), so clean fixtures still collect style/standards findings
+ * (phpcs, i18n, type-safety...). Those aren't false positives — the
+ * fixtures are clean of *security* bugs, not of lint. The FP measure
+ * must therefore count security-category findings only, matching how
+ * the internal ladder scores the corpus.
+ */
+const SECURITY_CATEGORIES = new Set([
+  "authentication", "xss", "sqli", "csrf", "file-security",
+  "info-disclosure", "known-vulnerability", "theme-security",
+]);
+
 const headers = KEY ? { Authorization: `Bearer ${KEY}` } : {};
 
 function matchesExpected(finding, expected) {
@@ -90,22 +103,26 @@ async function main() {
     const hits = entry.expectFindings.filter((exp) => findings.some((f) => matchesExpected(f, exp)));
     const missed = entry.expectFindings.length - hits.length;
     const isClean = entry.expectFindings.length === 0;
-    const fps = isClean ? findings.length : 0;
+    const securityFindings = findings.filter((f) => SECURITY_CATEGORIES.has(f.category));
+    const fps = isClean ? securityFindings.length : 0;
 
     totalHits += hits.length;
     totalExpected += entry.expectFindings.length;
     totalFps += fps;
 
     if (isClean) {
-      console.log(`${findings.length === 0 ? "PASS" : `${findings.length} FP`} (${findings.length} findings)`);
+      console.log(`${securityFindings.length === 0 ? "PASS" : `${securityFindings.length} FP`} (${securityFindings.length} security findings, ${findings.length} total)`);
     } else {
       console.log(`recall ${hits.length}/${entry.expectFindings.length}${missed ? ` — missed ${missed}` : ""} (${findings.length} findings)`);
     }
   }
 
   console.log(`\nRecall: ${totalHits}/${totalExpected} seeded vulnerabilities`);
-  console.log(`False positives on clean fixtures: ${totalFps}`);
-  console.log(`\nCompare with the public ladder: ${API}/models`);
+  console.log(`False positives on clean fixtures (security findings only): ${totalFps}`);
+  console.log(`\nNote: totals above count security-category findings only. The public API`);
+  console.log(`returns the full pipeline (deterministic scanners + AI), so clean fixtures`);
+  console.log(`still collect style/standards findings (phpcs, i18n, type-safety) — those`);
+  console.log(`are lint, not false positives. Compare with: ${API}/models`);
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

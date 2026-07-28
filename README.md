@@ -52,8 +52,12 @@ False positives on clean fixtures: 2
 
 - **Recall** — of the vulnerabilities we planted, what fraction did the
   engine find? 100% means it caught everything.
-- **Clean FPs** — findings on fixtures with no bugs. Every one is a
-  false alarm a developer has to triage. Zero is the only good score.
+- **Clean FPs** — security findings on fixtures with no bugs. Every one
+  is a false alarm a developer has to triage. Zero is the only good
+  score. (The API returns the full pipeline — deterministic scanners +
+  AI — so the runner counts only security-category findings here;
+  style/standards findings on clean fixtures are lint, not false
+  positives.)
 - **Cost / latency** — published on `/models` from our monthly runs;
   your mileage varies with fixture size.
 
